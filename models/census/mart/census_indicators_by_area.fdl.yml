@@ -1,0 +1,84 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: census.indicators_by_area
+title:
+  ja: IRIS・非分割市町村別の人口と住宅
+  en: Population and housing by IRIS and undivided municipality
+description:
+  ja: Insee RP 主集計。2023年調査は2025年区画。人数・戸数は推計の小数を保持します。
+  en: Population and housing by IRIS and undivided municipality
+primary_key:
+- area_code
+- year
+sources:
+- local
+columns:
+- name: area_code
+  title:
+    ja: 小地域コード
+    en: Area code
+  description:
+    ja: IRIS は原コード。分割されない市町村は5文字のコードに0000を付加。
+    en: Area code
+- name: source_level
+  title:
+    ja: 原典の地域区分
+    en: Source level
+  description:
+    ja: IRIS は小地域、COM は非分割市町村。
+    en: Source level
+- name: year
+  title:
+    ja: 調査年
+    en: Census year
+  description:
+    ja: 国勢調査の西暦年。
+    en: Census year
+- name: population
+  title:
+    ja: 人口
+    en: Population
+  description:
+    ja: RP の総人口。人。
+    en: Population
+- name: population_under_15
+  title:
+    ja: 15歳未満人口
+    en: Population under 15
+  description:
+    ja: RP の15歳未満人口。人。
+    en: Population under 15
+- name: population_15_64
+  title:
+    ja: 15〜64歳人口
+    en: Population aged 15 to 64
+  description:
+    ja: RP の15〜24、25〜39、40〜54、55〜64歳の合計。人。
+    en: Population aged 15 to 64
+- name: population_65_over
+  title:
+    ja: 65歳以上人口
+    en: Population aged 65 and over
+  description:
+    ja: RP の65歳以上人口。人。
+    en: Population aged 65 and over
+- name: households
+  title:
+    ja: 一般世帯数
+    en: Households
+  description:
+    ja: RP の主たる住居数に対応する世帯数。世帯。
+    en: Households
+- name: dwellings
+  title:
+    ja: 住宅数
+    en: Dwellings
+  description:
+    ja: RP の住宅総数。戸。
+    en: Dwellings
+- name: has_boundary
+  title:
+    ja: 境界コードの一致
+    en: Matching boundary
+  description:
+    ja: 2025年境界のコードと区分が一致する場合は true。形状の一致を保証しません。
+    en: Matching boundary

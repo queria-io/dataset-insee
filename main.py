@@ -15,7 +15,9 @@ def main():
     if mode == "fdl" and not os.environ.get("FDL_WORKING"):
         parser.error("FDL_WORKING が必要です")
     boundaries.fetch(Path("data"), offline=mode in ("offline", "fdl"))
-    statistics.fetch(Path("data"), offline=mode in ("offline", "fdl"))
+    # 公開時も統計表は公式目録から更新する。ローカルの package は検証済み原本のみ。
+    offline = mode == "offline" or (mode == "fdl" and bool(os.environ.get("FDL_V2_STORE")))
+    statistics.fetch(Path("data"), offline=offline)
     args = ["build"]
     if mode != "fdl":
         args += ["--profiles-dir", "ci"]

@@ -4,8 +4,8 @@ title:
   ja: 市町村別の人口・住宅と所得
   en: Population, housing and income by municipality
 description:
-  ja: 2023年の本土・海外県（マヨットを除く）の市町村ごとに1行です。Inseeの地域統計の整数表示を保持します。標本推計の丸めで全国値とは差が出ます。
-  en: One row per municipality, excluding Mayotte, in 2023. Local estimates are rounded.
+  ja: 2023年の本土・海外県（マヨットを除く）。国勢調査の年齢・世帯・住宅は推計の小数を保持します。
+  en: 2023 census estimates and income by municipality, excluding Mayotte.
 primary_key:
 - municipality_code
 sources:
@@ -39,21 +39,21 @@ columns:
     ja: 15歳未満人口
     en: Residents under 15
   description:
-    ja: Insee RP 2023。人。市町村公表の整数。
+    ja: Insee RP 2023。人。公表された推計値。
     en: Residents under 15
 - name: population_15_64
   title:
     ja: 15〜64歳人口
     en: Residents aged 15–64
   description:
-    ja: Insee RP 2023。人。age15t64の公表値。各年齢区分の丸めにより合計と総人口に差が出ます。
+    ja: Insee RP 2023。人。就業統計の全就業状態・男女計。
     en: Residents aged 15–64
 - name: population_65_over
   title:
     ja: 65歳以上人口
     en: Residents aged 65 or older
   description:
-    ja: Insee RP 2023。人。市町村公表の整数。
+    ja: Insee RP 2023。人。公表された推計値。
     en: Residents aged 65 or older
 - name: households
   title:
@@ -81,7 +81,7 @@ columns:
     ja: 所得の公表状況
     en: Income status
   description:
-    ja: Insee Filosofi 2、2023年。published は公表、suppressed は秘匿（-99999）、missing は欠損（-9999）。
+    ja: Insee Filosofi 2、2023年。published は公表、suppressed は秘匿、missing は欠損。
     en: Income status
 - name: source_url
   title:

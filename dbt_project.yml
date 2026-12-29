@@ -9,6 +9,9 @@ models:
   insee:
     +database: insee
     +materialized: ephemeral
+    catalog:
+      mart:
+        +materialized: table
     geography:
       mart:
         +materialized: table

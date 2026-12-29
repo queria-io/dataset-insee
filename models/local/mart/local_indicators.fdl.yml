@@ -12,20 +12,21 @@ primary_key:
 - year
 sources:
 - local
+- bdm
 columns:
 - name: area_level
   title:
     ja: 地域の種類
     en: Geographic level
   description:
-    ja: Insee 地域統計の2026年区画。municipality は市町村、department は県。
+    ja: Insee 地域統計の対象年の区画。municipality は市町村、department は県。
     en: Geographic level
 - name: indicator_code
   title:
     ja: 指標コード
     en: Indicator code
   description:
-    ja: Insee 地域統計の指標識別子。地域の種類と対象年を併せて使います。
+    ja: このデータセットの指標コード。地域区分と年を併用します。
     en: Indicator code
 - name: year
   title:
@@ -46,7 +47,7 @@ columns:
     ja: 原語の指標名
     en: French indicator name
   description:
-    ja: Insee の対象年のフランス語表記です。
+    ja: フランス語の指標名。
     en: French indicator name
 - name: unit
   title:
@@ -67,5 +68,19 @@ columns:
     ja: 原典のURL
     en: Source URL
   description:
-    ja: Insee の地域・指標・年を指定した取得先です。
+    ja: Melodi の公式配布ファイルまたは BDM の SDMX データ。
     en: Source URL
+- name: source_modified
+  title:
+    ja: 更新日時
+    en: Source revision
+  description:
+    ja: Melodi の modified。BDM は NULL。
+    en: Source revision
+- name: geography_year
+  title:
+    ja: 地理区分の年
+    en: Geography year
+  description:
+    ja: Melodi の spatialTemporal の西暦年。BDM は NULL。
+    en: Geography year

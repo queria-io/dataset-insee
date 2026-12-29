@@ -29,7 +29,7 @@ def fetch(folder: Path, *, offline: bool):
     if shutil.disk_usage(folder).free < 8 * 1024**3:
         raise OSError("空き容量が不足しています")
     for name, (url, checksum) in FILES.items():
-        if offline:
+        if offline or url.startswith(IGN):
             if digest(folder / name) != checksum:
                 raise ValueError(name)
         else:

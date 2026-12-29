@@ -5,8 +5,8 @@
     "en": "French IRIS boundaries and municipal statistics"
   },
   "description": {
-    "ja": "フランスの2025年のIRIS境界と、2012・2017・2023年の国勢調査、2023年の所得、2023〜2025年の出生・死亡、2025年の県別失業率です。Source : Insee, IGN – Insee, Contours… IRIS®, Etalab. 2026年12月29日取得。",
-    "en": "French IRIS boundaries (2025), census indicators (2012, 2017, 2023), income (2023), births and deaths (2023–2025) and departmental unemployment (2025). Source : Insee, IGN – Insee, Etalab. Retrieved 2026-12-29."
+    "ja": "フランスの国勢調査、生活水準、出生・死亡、県別失業率、IRIS境界、Melodi統計表一覧。出典はInsee、IGN、Etalab。",
+    "en": "French census, income, births, deaths, unemployment, IRIS boundaries and Melodi catalog."
   },
   "topics": {
     "ja": [
@@ -73,8 +73,13 @@
     },
     {
       "id": "local",
-      "title": "Insee, Statistiques locales, RP, Filosofi 2, État civil, taux de chômage localisés (2026-12-29)",
-      "url": "https://statistiques-locales.insee.fr/#c=indicator"
+      "title": "Insee, Melodi (RP, Filosofi 2, État civil)",
+      "url": "https://catalogue-donnees.insee.fr/fr/catalogue/recherche"
+    },
+    {
+      "id": "bdm",
+      "title": "Insee, Banque de données macroéconomiques, TCRED",
+      "url": "https://bdm.insee.fr/series/sdmx/data/TCRED-TRAVAIL-EMPLOI-TCHOMA-SA?startPeriod=2025"
     }
   ],
   "contributors": [

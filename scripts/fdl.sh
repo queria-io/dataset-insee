@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共通ワークフローから FDL_V2 が渡されない場合も、検証済みの版を使う。
+# 共通ワークフローから FDL_V2 が渡されない場合も、検証済みのバージョンを使う。
 set -euo pipefail
 dir="$(mktemp -d "${RUNNER_TEMP:?}/insee-fdl.XXXXXX")"
 curl -fsSL --proto '=https' -o "$dir/fdl.tar.gz" \

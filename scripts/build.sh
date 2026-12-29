@@ -16,7 +16,11 @@ if [[ ${INSEE_PUBLISH:-} == 1 && $# == 0 ]]; then
 fi
 case "${1:-local}" in
     offline) uv run --offline --locked python main.py offline ;;
-    local|idf) uv run --locked python main.py "${1:-local}" ;;
+    local|idf)
+        if [[ ! -f data/areas.parquet || ! -f data/areas.7z ]]; then
+            RUNNER_TEMP=${RUNNER_TEMP:-"${TMPDIR:-/tmp}"} scripts/inputs.sh
+        fi
+        uv run --locked python main.py "${1:-local}" ;;
     package) : "${FDL_V2_STORE:?ローカルの保存先を指定してください}"; exec shared/scripts/build-fdl.sh python main.py fdl ;;
     publish) exec shared/scripts/build-fdl.sh python main.py fdl ;;
     *) echo 'Usage: scripts/build.sh [local|idf|offline]' >&2; exit 2 ;;

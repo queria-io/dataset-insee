@@ -6,6 +6,6 @@ select null from {{ ref('census_indicators_by_municipality') }}
 having count(*) <> count(distinct municipality_code)
 {% if not var('idf') %}
     or count(*) <> 34858 or sum(population) <> 68094280
-    or sum(population_15_64) <> 42072577 or sum(population_under_15) <> 11608986 or sum(population_65_over) <> 14412723
-    or sum(households) <> 31220443 or sum(dwellings) <> 37878596
+    or round(sum(population_15_64)) <> 42072639 or round(sum(population_under_15)) <> 11608866 or round(sum(population_65_over)) <> 14412775
+    or round(sum(households)) <> 31220147 or round(sum(dwellings)) <> 37878249
 {% endif %}

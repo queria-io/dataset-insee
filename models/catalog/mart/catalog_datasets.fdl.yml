@@ -1,0 +1,76 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: catalog.datasets
+title:
+  ja: Melodi の統計表一覧
+  en: Melodi dataset catalog
+description:
+  ja: 取得時点の全データセット。selected はこのビルドで数値を抽出した表を示します。
+  en: Melodi dataset catalog
+primary_key:
+- dataset_code
+sources:
+- local
+columns:
+- name: dataset_code
+  title:
+    ja: 統計表ID
+    en: Dataset identifier
+  description:
+    ja: Melodi の identifier。
+    en: Dataset identifier
+- name: title_fr
+  title:
+    ja: 統計表名
+    en: French title
+  description:
+    ja: Insee のフランス語の統計表名。
+    en: French title
+- name: first_period
+  title:
+    ja: 対象期間の開始
+    en: First period
+  description:
+    ja: 目録の開始日。期間の途中の年がない場合もあります。
+    en: First period
+- name: last_period
+  title:
+    ja: 対象期間の終了
+    en: Last period
+  description:
+    ja: 目録の最終期の日付。
+    en: Last period
+- name: source_modified
+  title:
+    ja: 更新日時
+    en: Source revision
+  description:
+    ja: Melodi の modified の原文。未提供は NULL。
+    en: Source revision
+- name: geographies
+  title:
+    ja: 地域の種類
+    en: Geographic levels
+  description:
+    ja: Melodi の地理区分をカンマで区切った一覧。
+    en: Geographic levels
+- name: observation_count
+  title:
+    ja: 観測値数
+    en: Observation count
+  description:
+    ja: 目録記載の全観測値数。単位は件。
+    en: Observation count
+- name: csv_url
+  title:
+    ja: 配布URL
+    en: French CSV download
+  description:
+    ja: フランス語 CSV の配布先が一つに決まる場合の ZIP URL。
+    en: French CSV download
+- name: selected
+  title:
+    ja: 取得対象
+    en: Used in this build
+  description:
+    ja: この統計表から数値を取得した場合は true。
+    en: Used in this build

@@ -1,28 +1,39 @@
-# フランスの小地域境界と市町村・県の統計
+# フランスの地域統計と小地域境界
 
-|表|単位と時点|
+[Insee の公式 API](https://www.insee.fr/fr/information/8184146) から Melodi の統計表と BDM の年平均失業率を取得します。配布時点の対象年は `local.indicators` で確認できます。
+
+|表|内容|
 |---|---|
-|geography.areas|2025年1月1日のIRISまたは非分割市町村。海外地域を含む49,386区画|
+|catalog.datasets|Melodi の全統計表。対象期間、地域区分、更新日時、配布先、取得対象かどうか|
+|local.indicators|市町村・県の23指標。年、単位、原典の統計表 ID と取得先|
+|local.observations|地域・指標・年ごとの値、公表状況と観測記号|
 |census.indicators_by_municipality|2023年の人口・年齢・世帯・住宅・所得。本土と海外県（マヨットを除く）34,858市町村|
-|local.indicators|23指標の対象年、単位、名称、配布URL。地域の種類・指標・年の組で59行|
-|local.observations|市町村34,875件と県101件の公表値と公表状況。欠損等を含め1,918,529行|
+|census.indicators_by_area|2023年の IRIS・非分割市町村 49,219件。人口、年齢3区分、世帯、住宅|
+|geography.areas|2025年区画の境界、面積、市町村との対応。海外地域を含む49,386件|
 
 ## 手元で作る
 
-Python 3.13、uv、Git、libarchive が必要です。リポジトリ直下で `scripts/build.sh` を実行すると、配布ファイルを取得して `target/insee.duckdb` に全国の表を作ります。`scripts/build.sh idf` は同じファイルをイル＝ド＝フランスの表に置き換えます。取得したファイルは data/ に置きます。統計地図のデータは毎回取得します。DuckDB 2.0.1 の spatial 拡張を使います。
+Python 3.13、uv、Git、libarchive、curl と DuckDB の spatial 拡張を使います。リポジトリ直下で `scripts/build.sh` を実行すると、共有スクリプト、境界と行政区画を準備し、公式目録と統計表を取得して `target/insee.duckdb` を作ります。以降は同じコマンドで更新できます。`scripts/build.sh offline` は依存関係と保存済み原本が必要です。`scripts/build.sh idf` は同じ DuckDB をイル＝ド＝フランスの表に置き換えます。
 
 ## 使い方
 
-上記のファイルを開き、非分割市町村の統計と境界を取ります。面積は陸地に限らず境界が囲む面積です。面積や距離を使うときは座標順を経度、緯度に設定してください。
+統計表 ID から対象期間と公式ファイルの URL を取得します。
 
 ```sql
-SELECT a.area_code, a.area_name, a.area_m2, a.geometry,
-       c.population, c.population_under_15, c.population_15_64, c.population_65_over,
-       c.households, c.dwellings, c.median_income_eur, c.income_status
-FROM insee.geography.areas a
-LEFT JOIN insee.census.indicators_by_municipality c
-  ON a.area_type = 'Z' AND a.municipality_code = c.municipality_code
-WHERE a.area_code = '010010000';
+SELECT dataset_code, first_period, last_period, csv_url
+FROM insee.catalog.datasets
+WHERE dataset_code = 'DS_RP_POPULATION_PRINC_IRIS';
+```
+
+分割された IRIS の人口と住宅を境界と一緒に取得します。面積は陸地に限らず境界が囲む面積です。面積や距離を使うときは座標順を経度、緯度に設定してください。
+
+```sql
+SELECT c.area_code, a.area_name, a.area_m2, a.geometry,
+       c.population, c.population_under_15, c.population_15_64,
+       c.population_65_over, c.households, c.dwellings
+FROM insee.census.indicators_by_area c
+JOIN insee.geography.areas a USING (area_code)
+WHERE c.year = 2023 AND c.has_boundary AND c.area_code = '010040101';
 ```
 
 パリ市の人口と区画数を取ります。市町村の統計は分割された各IRISの値には使えません。市ごとに区画を数えてから結合します。
@@ -61,32 +72,25 @@ WHERE o.area_level = 'department' AND o.area_code = '75'
   AND o.indicator_code = 'tx_ch_ensemble' AND o.year = 2025;
 ```
 
+## 取得と更新
+
+- [Melodi](https://portail-api.insee.fr/catalog/api/a890b735-159c-4c91-90b7-35159c7c9126/doc) の [catalog/all](https://api.insee.fr/melodi/catalog/all) で統計表を列挙します。2026-12-29 時点で167件、うち165件に CSV があり、14件が IRIS の統計表です。数値の抽出対象は [tables.yml](tables.yml) の13表です。全件取得には目録の product.accessURL が示すフランス語の CSV と項目辞書の ZIP を使います。個別照会の data API は既定で1万件までです。
+- 統計表と配布物の modified、URL、サイズ、保存済み ZIP の SHA-256 を比較します。初回または変更時にはファイルを取得してサイズと ZIP の整合性を確認します。保存先は data/melodi/ です。県の失業率は [BDM の SDMX](https://bdm.insee.fr/series/sdmx/data/TCRED-TRAVAIL-EMPLOI-TCHOMA-SA?startPeriod=2025) を毎回照会します。公式 API の要求間隔は1秒以上です。エラー時には更新を止めます。
+- tables.yml の filters は表に共通の次元、measures は指標別の抽出条件、percentages は分子・分母の順です。from_year 以降の配布年を取り込みます。required_years の年が消えたとき、または IRIS の区画年が変わったときは更新を止めます。分類・地域区分の変更や必須年の欠落は検査してから定義を更新してください。過去の配布物を回収して補う機能はありません。
+- GitHub Actions の Build は PR で実際の取得・ビルド・単体テスト・SQL・ローカル FDL を検査します。main への push、毎週水曜 04:27 UTC、main からの手動実行では Apply が更新と OIDC による公開を行います。新しいランナーに原本がない場合は全件を取得します。
+- 境界と行政区画は対象時点を固定しています。[配布原本](https://github.com/queria-io/dataset-insee/releases/tag/inputs-2026-12-29) から SHA-256 照合後に areas.parquet、areas.7z、communes.json、regions.json だけを展開します。統計の JSON は使いません。手元での復元は `scripts/restore.sh /path/to/insee-inputs-23.tar` です。
+
 ## 指標と対象地域
 
-- local の2表は、2026年の市町村と県の区画にそろえた地域統計です。マヨットを含め、非公表でも行を残します。市町村コードを文字列で扱い、地域の種類・指標・年を指定して使います。
-- 市町村では2012・2017・2023年の国勢調査から年齢、雇用、労働力率、非在学者の学歴、世帯・家族、住宅、空き家率、通勤手段を収録します。80歳以上は65歳以上に含まれます。単身世帯・家族は補完集計、一般世帯は主集計のため、別集計どうしの引き算に注意してください。出生・死亡は2023〜2025年の人口動態統計です。
-- 2023年の Filosofi 2 は、市町村の生活水準の中央値、県の第1・第9十分位点と貧困率です。県の失業率は2025年の年平均です。分位点や割合は合計できません。
-- status が published の行には0を含む公表値があります。missing（欠損、原記号 -9999）、suppressed（秘匿、-99999）、zero_denominator（分母が0、-999999）は値が NULL です。
-
-## 数値の読み方と出典
-
-- Source : Insee, [Populations de référence 2023](https://www.insee.fr/fr/statistiques/8680726)（2025-12-18）、[Statistiques locales](https://statistiques-locales.insee.fr/)（RP 2012・2017・2023、Filosofi 2、État civil、taux de chômage localisés、2026-12-29 取得）。[利用条件](https://www.insee.fr/fr/information/2008466)に従います。人口は2025年区画、地域統計は2026年区画です。対象市町村のコード集合が一致することを確認しました。同じコードの境界変更にはご注意ください。
-- 人数、世帯数、住宅数は市町村ごとに公表された整数です。標本推計を整数に丸めたため全国の公表値とは差があります。15〜64歳は age15t64 の公表値です。年齢3区分の合計と人口は丸めにより一致しない場合があります。世帯数には主集計を使います。
-- 所得は2023年の市町村の消費単位当たり年間可処分所得の中央値（ユーロ）です。合計できません。秘匿は suppressed、欠損は missing とし、どちらも数値は NULL です。公表されたゼロは残します。
+- Source : Insee, RP 2012・2017・2023、Filosofi 2 2023、État civil 2008〜2025、BDM TCRED 2025（2026-12-29 確認）。出典 URL と地理区分の年は local.indicators を参照してください。Melodi の最新の配布情報は catalog.datasets にあります。
+- 市町村と県は人口動態統計の辞書の34,875市町村と101県を基準にしています。市町村の人口総数は [Populations de référence 2023](https://www.insee.fr/fr/statistiques/8680726)（2025-12-18、Etalab 収録）。年齢、住宅、就業などは2026年区画の国勢調査です。80歳以上は65歳以上に含まれます。単身世帯・家族は補完集計、一般世帯は主集計です。推計の小数を保持しています。
+- 労働力率、高等教育修了者割合、公共交通・自動車の通勤割合、空き家率は公表された分子と分母から百分率を計算します。県別失業率は本土の地域別失業率と海外4県の BIT 基準の年平均です。所得は消費単位当たり年間可処分所得の中央値・十分位点と貧困率です。割合や分位点は合計できません。
+- status は published（0を含む）、suppressed（CONF_STATUS=C）、missing（欠損・対象外・他地域に含まれる値）、zero_denominator（分母0）です。非公表値は NULL です。W は他地域を含む公表値です。計算した指標も observation_flag と一緒に確認してください。
+- [IRIS 人口](https://www.insee.fr/fr/statistiques/9054332) と [住宅](https://www.insee.fr/fr/statistiques/9061333) は2025年区画、2026-10-15公開。非分割市町村の COM コードには 0000 を付けます。15〜64歳は公表された4階級の合計です。2023年の数値49,219件のうち境界と区分・コードが一致するのは49,209件。残り10件には境界を割り当てず、境界のみの177件にも値を補いません。市町村の所得を分割 IRIS に転記しません。
 - © IGN – Insee, [Contours… IRIS®](https://data.geopf.fr/telechargement/resource/CONTOURS-IRIS) 3.0（2025年区画、2026-06-01更新）、2.1（2022年区画、2023-09-19更新）。2022年ファイルとのコードの一致は境界の一致を意味しません。2022年ファイルはサンピエール島・ミクロン島、サンバルテルミ、サンマルタンを含みません。
 - Etalab, [Découpage administratif](https://www.data.gouv.fr/datasets/decoupage-administratif-1) 5.3.0（2026-12-29取得）。人口、市区と地域圏の対応に使います。
 - データは Licence Ouverte 2.0 です。再利用時は出典と更新日を明記してください。コードの利用条件は [LICENSE.md](LICENSE.md) にあります。
 
-## 取得した原本から再現する
+## 検証
 
-依存関係と shared/、spatial 拡張を準備済みの場合は、data/ に保存した原本を使って `scripts/build.sh offline` で全国の表を作れます。原本は境界・行政区画の4ファイル、市町村・県コードの2ファイル、各指標・年の59ファイルです。配布URLと保存名は pipelines/boundaries.py と pipelines/statistics.py の定義から取得します。検証には `uv run python scripts/check.py` を使います。引数に前回の DuckDB のコピーを渡すと全行を比較します。
-
-## ローカルの FDL v2 に書き出す
-
-検証済みの data/ を使います。dataset-shared の sync.yml と同じ FDL v2 バイナリの絶対パスを FDL_V2 に、空のローカルディレクトリを FDL_V2_STORE に指定して `scripts/build.sh package` を実行します。通常の DuckDB ビルドと同様に全国のデータが必要です。
-
-## GitHub Actions での公開
-
-2026-12-29 取得の原本65ファイルを GitHub Releases のタグ `inputs-2026-12-29` に `insee-inputs-23.tar` として置きます。出典と利用条件は上記の通りです。原本を更新する場合はタグ、ファイル名、scripts/restore.sh の SHA-256、出典の日付を一緒に変更します。
-
-共通ワークフローが FDL v2 を提供しない場合は scripts/fdl.sh で取得して SHA-256 を照合します。Queria でこのリポジトリから insee への書き込みを許可します。main への push または main での Apply の手動実行により、原本を照合してから共通ワークフローで公開します。認証には GitHub Actions の OIDC を使います。手元では `scripts/restore.sh /path/to/insee-inputs-23.tar` と `scripts/build.sh offline` で同じ原本から表を作れます。
+`uv run python -m unittest discover -s tests` と `uv run python scripts/check.py` を実行します。後者に前回の DuckDB のコピーを渡すと全行を比較します。FDL v2 の検証は、共通ワークフローと同じ実行ファイルの絶対パスを FDL_V2 に、空のディレクトリを FDL_V2_STORE に指定して `scripts/build.sh package` を実行します。
