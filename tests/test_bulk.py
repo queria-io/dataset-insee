@@ -26,12 +26,12 @@ class BulkTest(unittest.TestCase):
             with ZipFile(archive, "w") as z:
                 z.writestr("DS_X_data.csv", "GEO;OBS_VALUE;OBS_STATUS\n001;0.00;A\n002;;M\n")
                 z.writestr("DS_X_metadata.csv", 'COD_VAR;LIB_VAR;COD_MOD;LIB_MOD\nGEO;Zone;001;"A;B";\n')
-            cols, labels = bulk.convert(db, "DS_X", archive, 2, stage)
+            cols, labels, n = bulk.convert(db, "DS_X", archive, 2, stage)
             self.assertEqual(cols, ["geo", "obs_value", "obs_status"])
             self.assertEqual(labels, {"geo": "Zone"})
             self.assertEqual(db.read_parquet(str(stage / "DS_X.parquet")).fetchall(),
                              [("001", "0.00", "A"), ("002", None, "M")])
             self.assertEqual(db.read_parquet(str(stage / "DS_X.labels.parquet")).fetchall(),
                              [("DS_X", "GEO", "Zone", "001", "A;B", None)])
-            with self.assertRaises(ValueError):
-                bulk.convert(db, "DS_X", archive, 3, stage)
+            self.assertEqual(n, 2)
+            self.assertEqual(bulk.convert(db, "DS_X", archive, 3, stage)[2], 2)

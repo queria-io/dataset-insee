@@ -150,7 +150,7 @@ def fetch(folder: Path, *, offline: bool):
     config = yaml.safe_load(TABLES.read_text())
     cache = folder / "melodi"
     index, paths, current = melodi.refresh(cache, offline=offline)
-    bulk.prepare(folder, index, paths)
+    counts = bulk.prepare(folder, index, paths)
     with TemporaryDirectory(dir=folder) as temp, duckdb.connect(config={"threads": 2}) as db:
         stage = Path(temp)
         db.execute("""create table raw(kind varchar, geo varchar, yr integer, metric varchar,
@@ -162,7 +162,7 @@ def fetch(folder: Path, *, offline: bool):
             extract(db, stage, path, code, config["datasets"][code])
         load_bdm(db, cache, current, offline)
         export(db, stage, config, index)
-        melodi.write_catalog(index, paths, stage / "catalog.csv")
+        melodi.write_catalog(index, counts, bulk.TITLES, stage / "catalog.csv")
         (stage / "catalog.csv").replace(folder / "catalog.csv")
         for path in stage.glob("*.parquet"):
             path.replace(folder / path.name)

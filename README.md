@@ -1,6 +1,6 @@
 # フランスの公的統計と小地域境界
 
-[Insee の公式 API](https://www.insee.fr/fr/information/8184146) から Melodi の全配布表と BDM の年平均失業率を取得します。2026-12-29の目録は167件です。CSV がある165表は計817,613,534件です。廃止済みの DS_FECONDITE と DS_MORTALITE は配布ファイルがなく観測値0件のため、目録のみに残します。
+[Insee の公式 API](https://www.insee.fr/fr/information/8184146) から Melodi の全配布表と BDM の年平均失業率を取得します。2026-12-29の目録は167件です。CSV がある165表の目録上の観測値数は計817,613,534件です。廃止済みの DS_FECONDITE と DS_MORTALITE は配布ファイルがなく観測値0件のため、目録のみに残します。
 
 |表|内容|
 |---|---|
@@ -20,6 +20,8 @@ Python 3.13、uv、Git、libarchive、curl と DuckDB の spatial 拡張を使�
 初回の ZIP だけで約4.22 GB あります。展開中の一時ファイル、Parquet、DuckDB の領域も必要です。全国の取得には数時間かかることがあります。`idf` で地域集計を絞っても Melodi の原表と辞書は全件です。
 
 ## 使い方
+
+目録の observation_count と公式 CSV の実測 row_count を区別しています。差がある場合は別の CSV パーサーで行数を再確認し、配布された全行を収録します。例えば DS_ICA は目録905,680件、CSV 897,907件です。title_ja は日本語の要約で、正式名称は title_fr です。
 
 配布表の一覧は `insee.catalog.datasets` の table_name で確認できます。各原表の列は公式 CSV の名前を小文字にし、先頭ゼロ、精度、記号を保持するため文字列で保存しています。複数の単位や内訳と合計を混ぜず、各表の定義・公表記号に合わせて数値に変換してください。
 

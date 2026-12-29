@@ -1,4 +1,5 @@
 """Melodi の CSV を集計せず、配布表ごとの列と全行、項目辞書を保存する。"""
+import csv
 import os
 import re
 import shutil
@@ -10,6 +11,8 @@ import duckdb
 import yaml
 
 from pipelines import melodi
+
+TITLES = yaml.safe_load(Path("titles.yml").read_text())
 
 
 def read_member(db, archive, name, stage):
@@ -50,8 +53,15 @@ def convert(db, code, path, expected, stage):
         count = db.execute(f"copy (select {projection} from source_csv) to ? (format parquet, compression zstd)",
                            [str(data_path)]).fetchall()[0][0]
         if count != expected:
-            raise ValueError(f"{code} は目録 {expected} 件に対し CSV {count} 件です")
-    return columns, labels
+            # 目録にまだ配布されていない期間を含む場合がある。別のパーサーで原本を再照合。
+            with (stage / "source.csv").open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.reader(f, delimiter=";", strict=True)
+                next(reader)
+                physical = sum(1 for _ in reader)
+            if count != physical or not count:
+                raise ValueError(f"{code} の CSV {physical} 件に対し変換後は {count} 件です")
+            print(f"::warning::{code} 目録 {expected} 件、公式 CSV {physical} 件", flush=True)
+    return columns, labels, count
 
 
 def model(root, row, columns, labels):
@@ -70,19 +80,25 @@ def model(root, row, columns, labels):
     doc = {
         "$schema": "https://fdl.queria.io/schemas/table/v1.json",
         "table": "melodi." + name,
-        "title": {"ja": f"{code}（{title}）", "fr": title},
-        "description": {"ja": f"Insee の {code} の全配布行。列は原典の文字列。項目と分類は catalog.codes を参照。"},
+        "title": {"ja": TITLES.get(code, code), "fr": title},
+        "description": {"ja": f"Insee の {code} の全配布行。期間は time_period、単位と倍率は各表の定義と項目辞書 catalog.codes を参照。"},
         "sources": ["local"],
         "columns": [],
     }
+    names = {"unit_measure": "単位", "unit_mult": "単位の倍率", "decimals": "小数桁数",
+             "geo": "地域コード", "geo_object": "地域区分", "time_period": "対象期間",
+             "obs_status": "公表記号", "obs_value": "観測値", "conf_status": "秘匿区分",
+             "sex": "性別", "age": "年齢", "freq": "集計頻度", "base_per": "基準期間",
+             "activity": "経済活動", "seasonal_adjust": "季節調整", "educ": "学歴"}
     for col in columns:
-        label = labels.get(col) or col.upper()
+        label = (labels.get(col) or col.upper()).strip() or col.upper()
         desc = special.get(col, f"原典の {col.upper()}（{label}）。")
-        doc["columns"].append({"name": col, "title": {"ja": label}, "description": {"ja": desc}})
+        doc["columns"].append({"name": col, "title": {"ja": names.get(col, col.upper()), "fr": label}, "description": {"ja": desc}})
     (root / "mart" / f"{name}.fdl.yml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False))
 
 
 def prepare(folder, index, paths):
+    counts = {}
     root = Path("models/melodi")
     target = folder / "bulk"
     target.mkdir(exist_ok=True)
@@ -94,11 +110,11 @@ def prepare(folder, index, paths):
             if not re.fullmatch("[A-Z][A-Z0-9_]+", code):
                 raise ValueError(code)
             row = index[code]
-            cols, labels = convert(db, code, path, row["numObservations"], stage)
+            cols, labels, counts[code] = convert(db, code, path, row["numObservations"], stage)
             model(root, row, cols, labels)
             for output in stage.glob("*.parquet"):
                 output.replace(target / output.name)
-            print("Melodi", code, row["numObservations"], flush=True)
+            print("Melodi", code, counts[code], flush=True)
     # 配布終了後に前回の表や辞書を混ぜない。
     for path in target.glob("*.parquet"):
         if path.name.split(".")[0] not in paths:
@@ -110,3 +126,4 @@ def prepare(folder, index, paths):
                 path.unlink()
     if os.getenv("FDL_SOURCE"):
         shutil.copytree(root, Path(os.environ["FDL_SOURCE"]) / root, dirs_exist_ok=True)
+    return counts

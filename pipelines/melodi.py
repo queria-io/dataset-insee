@@ -165,12 +165,12 @@ def refresh(folder, *, offline):
     return index, paths, current
 
 
-def write_catalog(index, codes, path):
+def write_catalog(index, counts, titles, path):
     import csv
     with path.open("w", newline="") as f:
         rows = csv.writer(f)
         rows.writerow(["identifier", "title_fr", "first_period", "last_period", "modified",
-                       "geographies", "observation_count", "csv_url", "selected"])
+                       "geographies", "observation_count", "csv_url", "selected", "row_count", "title_ja"])
         for key, row in sorted(index.items()):
             title = next(t["content"] for t in row["title"] if t["lang"] == "fr")
             urls = [p["accessURL"] for p in row.get("product", [])
@@ -178,4 +178,4 @@ def write_catalog(index, codes, path):
             rows.writerow([key, title, row["temporal"].get("startPeriod"),
                            row["temporal"].get("endPeriod"), row.get("modified"),
                            ",".join(g["id"] for g in row.get("spatialResolution", [])),
-                           row["numObservations"], urls[0] if len(urls) == 1 else None, key in codes])
+                           row["numObservations"], urls[0] if len(urls) == 1 else None, key in counts, counts.get(key), titles.get(key)])

@@ -10,7 +10,7 @@ db = duckdb.connect("target/insee.duckdb", read_only=True)
 db.execute("load spatial")
 if len(sys.argv) > 1:
     db.execute("attach '" + sys.argv[1].replace("'", "''") + "' as previous (read_only)")
-expected = dict(db.sql("select table_name, observation_count from insee.catalog.datasets where selected").fetchall())
+expected = dict(db.sql("select table_name, row_count from insee.catalog.datasets where selected").fetchall())
 actual = {}
 for file in sorted(Path("models").glob("*/mart/*.fdl.yml")):
     doc = yaml.safe_load(file.read_text())

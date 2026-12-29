@@ -77,3 +77,9 @@ columns:
 - name: table_name
   title: {ja: SQLの表名, en: SQL table name}
   description: {ja: 配布のある表のスキーマ名とテーブル名。配布がなければ NULL。, en: Qualified table name}
+- name: row_count
+  title: {ja: 収録行数}
+  description: {ja: 公式 CSV の実測行数。未配布なら NULL。目録の観測値数と異なることがあります。}
+- name: title_ja
+  title: {ja: 日本語の概要}
+  description: {ja: 公式名称を日本語で要約したもの。新規の表で未訳の場合は NULL。}
