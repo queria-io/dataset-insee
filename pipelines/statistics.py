@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import duckdb
 import yaml
 
-from pipelines import melodi
+from pipelines import bulk, melodi
 from pipelines.download import digest
 
 TABLES = Path(__file__).resolve().parents[1] / "tables.yml"
@@ -149,12 +149,14 @@ def export(db, stage, config, index):
 def fetch(folder: Path, *, offline: bool):
     config = yaml.safe_load(TABLES.read_text())
     cache = folder / "melodi"
-    index, paths, current = melodi.refresh(cache, config["datasets"], offline=offline)
+    index, paths, current = melodi.refresh(cache, offline=offline)
+    bulk.prepare(folder, index, paths)
     with TemporaryDirectory(dir=folder) as temp, duckdb.connect(config={"threads": 2}) as db:
         stage = Path(temp)
         db.execute("""create table raw(kind varchar, geo varchar, yr integer, metric varchar,
                        amount double, mark varchar, conf varchar, dataset varchar)""")
-        for code, path in paths.items():
+        for code in config["datasets"]:
+            path = paths[code]
             if code.endswith("_IRIS") and index[code]["spatialTemporal"][:4] != "2025":
                 raise ValueError(f"{code} の区画年と境界が一致しません")
             extract(db, stage, path, code, config["datasets"][code])
@@ -168,3 +170,4 @@ def fetch(folder: Path, *, offline: bool):
             lock = stage / "manifest.json"
             lock.write_text(json.dumps(current, indent=2, sort_keys=True))
             lock.replace(cache / lock.name)
+            (cache / "pending.json").unlink(missing_ok=True)

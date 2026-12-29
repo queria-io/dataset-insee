@@ -3,12 +3,16 @@ version: "1.0.0"
 profile: insee
 macro-paths: ["shared/macros"]
 vars:
+  standard_tables: ["melodi.*"]
   public_names: true
   idf: false
 models:
   insee:
     +database: insee
     +materialized: ephemeral
+    melodi:
+      mart:
+        +materialized: table
     catalog:
       mart:
         +materialized: table

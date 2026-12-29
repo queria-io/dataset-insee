@@ -30,7 +30,7 @@ class ClientTest(unittest.TestCase):
         self.open = self.client.opener.open
 
     def test_stop(self, sleep):
-        for status in (403, 429, 503):
+        for status in (403, 429, 404):
             self.open.reset_mock()
             self.open.side_effect = HTTPError(melodi.ROOT, status, "error", {}, None)
             with self.assertRaises(HTTPError):
@@ -72,12 +72,12 @@ class ClientTest(unittest.TestCase):
         self.open.side_effect = [catalog("1"), response(raw), catalog("1"), catalog("2"), response(raw)]
         with patch.object(melodi, "Client", return_value=self.client):
             for count in (2, 3, 5):
-                _, files, current = melodi.refresh(self.folder, ["DS_X"], offline=False)
+                _, files, current = melodi.refresh(self.folder, offline=False)
                 self.assertEqual(self.open.call_count, count)
                 (self.folder / "manifest.json").write_text(json.dumps(current))
             files["DS_X"].write_bytes(b"bad")
             with self.assertRaises(ValueError):
-                melodi.refresh(self.folder, ["DS_X"], offline=True)
+                melodi.refresh(self.folder, offline=True)
             self.assertEqual(self.open.call_count, 5)
 
     def test_unemployment(self, sleep):
@@ -85,3 +85,9 @@ class ClientTest(unittest.TestCase):
            FREQ="A" UNIT_MEASURE="POURCENT" UNIT_MULT="0" INDICATEUR="TAUX_CHOMAGE_LOCALISE_MOYENNE_ANNUELLE">
            <Obs TIME_PERIOD="2025" OBS_VALUE="0" OBS_STATUS="A"/></Series></Data>""")
         self.assertEqual(unemployment(self.path), [("75", 2025, 0)])
+
+    def test_temporary_error(self, sleep):
+        self.open.side_effect = [HTTPError(melodi.ROOT, 503, "temporary", {}, None),
+                                 response(b'[{"identifier":"DS_X"}]')]
+        self.assertIn("DS_X", self.client.fetch(melodi.CATALOG, self.path, melodi.catalog))
+        self.assertEqual(self.open.call_count, 2)

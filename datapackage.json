@@ -1,12 +1,12 @@
 {
   "name": "insee",
   "title": {
-    "ja": "フランスの小地域境界と市町村統計",
-    "en": "French IRIS boundaries and municipal statistics"
+    "ja": "フランスの公的統計と小地域境界",
+    "en": "French official statistics and IRIS boundaries"
   },
   "description": {
-    "ja": "フランスの国勢調査、生活水準、出生・死亡、県別失業率、IRIS境界、Melodi統計表一覧。出典はInsee、IGN、Etalab。",
-    "en": "French census, income, births, deaths, unemployment, IRIS boundaries and Melodi catalog."
+    "ja": "フランスの国勢調査、生活水準、出生・死亡、県別失業率、IRIS境界、Melodiの全配布表と項目辞書。出典はInsee、IGN、Etalab。",
+    "en": "French census, income, births, deaths, unemployment, IRIS boundaries and all downloadable Melodi datasets and code lists."
   },
   "topics": {
     "ja": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "local",
-      "title": "Insee, Melodi (RP, Filosofi 2, État civil)",
+      "title": "Insee, Melodi",
       "url": "https://catalogue-donnees.insee.fr/fr/catalogue/recherche"
     },
     {

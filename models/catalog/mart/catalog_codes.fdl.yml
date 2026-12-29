@@ -1,0 +1,26 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: catalog.codes
+title: {ja: Melodi の項目・分類辞書, en: Melodi code lists}
+description:
+  ja: 各統計表の項目辞書の全行です。地域は geo_object も指定して区別します。
+  en: Official labels for each dataset, variable and code.
+sources: [local]
+columns:
+- name: dataset_code
+  title: {ja: 統計表ID}
+  description: {ja: catalog.datasets の統計表ID。}
+- name: variable_code
+  title: {ja: 項目コード}
+  description: {ja: 原典の COD_VAR。小文字にすると対応する列名になります。}
+- name: variable_name_fr
+  title: {ja: 項目名}
+  description: {ja: 原典の LIB_VAR。フランス語の項目名です。}
+- name: value_code
+  title: {ja: 分類コード}
+  description: {ja: 原典の COD_MOD。先頭のゼロを含めた文字列です。}
+- name: value_name_fr
+  title: {ja: 分類名}
+  description: {ja: 原典の LIB_MOD。フランス語の分類名です。}
+- name: geo_object
+  title: {ja: 地域区分}
+  description: {ja: 原典の GEO_OBJECT。辞書にない場合は NULL。}

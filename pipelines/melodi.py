@@ -5,7 +5,8 @@ import shutil
 import time
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from urllib import request
+from urllib import request, error
+from http.client import IncompleteRead
 from zipfile import ZipFile
 
 from pipelines.download import Direct, digest
@@ -38,16 +39,25 @@ class Client:
                     if size:
                         end = min(start + 7 * 1024**2, size) - 1
                         headers["Range"] = f"bytes={start}-{end}"
-                    time.sleep(1.2)
-                    with self.opener.open(request.Request(url, headers=headers), timeout=300) as response:
-                        if response.status == 206 and size:
-                            if response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
-                                raise ValueError("配布ファイルの範囲が一致しません")
-                        elif response.status != 200 or start:
-                            raise ValueError("配布ファイルの応答が不正です")
-                        shutil.copyfileobj(response, out)
-                        if response.status == 200:
+                    for attempt in range(3):
+                        time.sleep(1.2 * (2 ** attempt))
+                        try:
+                            req = request.Request(url, headers=headers)
+                            with self.opener.open(req, timeout=180) as response:
+                                if response.status == 206 and size:
+                                    if response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
+                                        raise ValueError("配布ファイルの範囲が一致しません")
+                                elif response.status != 200 or start:
+                                    raise ValueError("配布ファイルの応答が不正です")
+                                shutil.copyfileobj(response, out)
                             break
+                        except (ConnectionError, TimeoutError, IncompleteRead, error.URLError) as exc:
+                            if attempt == 2 or (isinstance(exc, error.HTTPError) and exc.code < 500):
+                                raise
+                            out.seek(start)
+                            out.truncate()
+                    if response.status == 200:
+                        break
                     if out.tell() != end + 1:
                         raise ValueError("配布ファイルが途中で切れています")
                     if out.tell() == size:
@@ -69,7 +79,7 @@ def catalog(path):
 
 def product(row):
     code = row["identifier"]
-    items = [item for item in row["product"] if item.get("format") == "CSV"
+    items = [item for item in row.get("product", []) if item.get("format") == "CSV"
              and item.get("language") == "FR" and re.fullmatch(
                  re.escape(code) + r"(_[0-9]{4})?_CSV_FR", item["id"])]
     if len(items) != 1:
@@ -98,7 +108,17 @@ def check_file(path, item):
     return digest(path)
 
 
-def refresh(folder, codes, *, offline):
+def available(index):
+    codes = []
+    for code, row in index.items():
+        if not row.get("product") and row["numObservations"] == 0:
+            continue
+        product(row)  # 新しい配布形式は見落とさずに停止する
+        codes.append(code)
+    return sorted(codes)
+
+
+def refresh(folder, *, offline):
     client = Client()
     lock = folder / "manifest.json"
     prior = json.loads(lock.read_text()) if lock.exists() else {}
@@ -114,8 +134,16 @@ def refresh(folder, codes, *, offline):
     current = {"catalog": digest(index_file)}
     if not offline:
         index_file.replace(folder / (current["catalog"] + ".json"))
+    codes = available(index)
+    if not codes:
+        raise ValueError("配布表がありません")
+    # 中断した場合も検証済みの ZIP は再利用し、前回成功時の manifest は変更しない。
+    checkpoint = folder / "pending.json"
+    if not offline and checkpoint.exists():
+        prior.update(json.loads(checkpoint.read_text()))
     paths = {}
-    for code in codes:
+    for position, code in enumerate(codes, 1):
+        print(f"[{position}/{len(codes)}] {code}", flush=True)
         item = product(index[code])
         revision = [index[code]["modified"], item["modified"], item["accessURL"], item["byteSize"]]
         old = prior.get(code, {})
@@ -130,6 +158,9 @@ def refresh(folder, codes, *, offline):
             path = folder / (sha + ".zip")
             temp.replace(path)
             current[code] = {"revision": revision, "sha256": sha}
+            progress = folder / "progress.json"
+            progress.write_text(json.dumps(current))
+            progress.replace(checkpoint)
         paths[code] = path
     return index, paths, current
 

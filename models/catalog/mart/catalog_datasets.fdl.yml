@@ -74,3 +74,6 @@ columns:
   description:
     ja: この統計表から数値を取得した場合は true。
     en: Used in this build
+- name: table_name
+  title: {ja: SQLの表名, en: SQL table name}
+  description: {ja: 配布のある表のスキーマ名とテーブル名。配布がなければ NULL。, en: Qualified table name}

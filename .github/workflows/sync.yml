@@ -14,6 +14,8 @@ jobs:
       id-token: write
     uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
     with:
+      timeout_minutes: 340
+      free_disk: true
       dataset_name: insee
       create_dataset: public
       prepare: |
