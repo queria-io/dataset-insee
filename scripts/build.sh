@@ -8,7 +8,10 @@ fi
 export DBT_SEND_ANONYMOUS_USAGE_STATS=false
 if [[ ${INSEE_PUBLISH:-} == 1 && $# == 0 ]]; then
     [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_REF:-} == refs/heads/main && ${GITHUB_REPOSITORY:-} == queria-io/dataset-insee ]] || exit 2
-    : "${FDL_V2:?Actions の変数 FDL_V2 を true に設定してください}"
+    if [[ ! -x ${FDL_V2:-} ]]; then
+        FDL_V2="$(scripts/fdl.sh)"
+        export FDL_V2
+    fi
     set -- publish
 fi
 case "${1:-local}" in

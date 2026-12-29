@@ -89,4 +89,4 @@ WHERE o.area_level = 'department' AND o.area_code = '75'
 
 2026-12-29 取得の原本65ファイルを GitHub Releases のタグ `inputs-2026-12-29` に `insee-inputs-23.tar` として置きます。出典と利用条件は上記の通りです。原本を更新する場合はタグ、ファイル名、scripts/restore.sh の SHA-256、出典の日付を一緒に変更します。
 
-Actions の変数 `FDL_V2` を `true` にし、Queria でこのリポジトリから insee への書き込みを許可します。main への push または main での Apply の手動実行により、原本を照合してから共通ワークフローで公開します。認証には GitHub Actions の OIDC を使います。手元では `scripts/restore.sh /path/to/insee-inputs-23.tar` と `scripts/build.sh offline` で同じ原本から表を作れます。
+共通ワークフローが FDL v2 を提供しない場合は scripts/fdl.sh で取得して SHA-256 を照合します。Queria でこのリポジトリから insee への書き込みを許可します。main への push または main での Apply の手動実行により、原本を照合してから共通ワークフローで公開します。認証には GitHub Actions の OIDC を使います。手元では `scripts/restore.sh /path/to/insee-inputs-23.tar` と `scripts/build.sh offline` で同じ原本から表を作れます。
