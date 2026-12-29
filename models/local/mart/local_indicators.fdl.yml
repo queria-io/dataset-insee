@@ -1,0 +1,71 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: local.indicators
+title:
+  ja: 市町村と県の統計指標一覧
+  en: Municipal and departmental indicators
+description:
+  ja: Insee 地域統計の指標と年ごとの定義です。地域の種類・指標コード・年で local.observations と結合します。
+  en: One row per level, indicator and year, with original label, unit and source URL.
+primary_key:
+- area_level
+- indicator_code
+- year
+sources:
+- local
+columns:
+- name: area_level
+  title:
+    ja: 地域の種類
+    en: Geographic level
+  description:
+    ja: Insee 地域統計の2026年区画。municipality は市町村、department は県。
+    en: Geographic level
+- name: indicator_code
+  title:
+    ja: 指標コード
+    en: Indicator code
+  description:
+    ja: Insee 地域統計の指標識別子。地域の種類と対象年を併せて使います。
+    en: Indicator code
+- name: year
+  title:
+    ja: 対象年
+    en: Reference year
+  description:
+    ja: Insee 地域統計の対象年。西暦年。
+    en: Reference year
+- name: indicator_name
+  title:
+    ja: 指標名
+    en: Japanese indicator name
+  description:
+    ja: Insee の対象年の指標名の日本語訳。所得の生活水準は消費単位当たり年間可処分所得です。
+    en: Japanese indicator name
+- name: indicator_name_fr
+  title:
+    ja: 原語の指標名
+    en: French indicator name
+  description:
+    ja: Insee の対象年のフランス語表記です。
+    en: French indicator name
+- name: unit
+  title:
+    ja: 単位
+    en: Unit
+  description:
+    ja: Insee の対象年の値の単位。割合は百分率、所得は年額ユーロです。
+    en: Unit
+- name: dataset_code
+  title:
+    ja: 原典の統計コード
+    en: Source dataset code
+  description:
+    ja: Insee の対象年の統計を識別するコードです。
+    en: Source dataset code
+- name: source_url
+  title:
+    ja: 原典のURL
+    en: Source URL
+  description:
+    ja: Insee の地域・指標・年を指定した取得先です。
+    en: Source URL

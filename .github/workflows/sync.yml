@@ -1,0 +1,22 @@
+name: Apply
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: github.repository == 'queria-io/dataset-insee' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
+    with:
+      dataset_name: insee
+      create_dataset: public
+      prepare: |
+        curl --fail --location --silent --show-error --proto '=https' \
+          https://github.com/queria-io/dataset-insee/releases/download/inputs-2026-12-29/insee-inputs-23.tar \
+          -o "$RUNNER_TEMP/insee-inputs-23.tar"
+        scripts/restore.sh "$RUNNER_TEMP/insee-inputs-23.tar"
+        echo 'INSEE_PUBLISH=1' >> "$GITHUB_ENV"

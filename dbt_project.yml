@@ -1,0 +1,20 @@
+name: insee
+version: "1.0.0"
+profile: insee
+macro-paths: ["shared/macros"]
+vars:
+  public_names: true
+  idf: false
+models:
+  insee:
+    +database: insee
+    +materialized: ephemeral
+    geography:
+      mart:
+        +materialized: table
+    census:
+      mart:
+        +materialized: table
+    local:
+      mart:
+        +materialized: table
