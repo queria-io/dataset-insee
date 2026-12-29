@@ -1,0 +1,98 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: geography.areas
+title:
+  ja: フランスの小地域境界
+  en: French IRIS boundaries
+description:
+  ja: IGN・Insee の2025年1月1日のIRISごとに1行です。市町村を分割しない場合は全域が1行です。
+  en: One row per IRIS as of 2025-01-01, including undivided municipalities.
+primary_key:
+- area_code
+sources:
+- ign
+- admin
+columns:
+- name: area_code
+  title:
+    ja: 小地域コード
+    en: IRIS code
+  description:
+    ja: IGN 2025。市区コードと域内番号をつなげた9文字。
+    en: IRIS code
+- name: area_name
+  title:
+    ja: 小地域名
+    en: IRIS name
+  description:
+    ja: IGN 2025。フランス語名。
+    en: IRIS name
+- name: area_type
+  title:
+    ja: 小地域の種類
+    en: IRIS type
+  description:
+    ja: IGN 2025。H は住宅、A は事業、D はその他、Z は非分割。
+    en: IRIS type
+- name: local_code
+  title:
+    ja: 市区コード
+    en: Local code
+  description:
+    ja: IGN 2025。パリ、リヨン、マルセイユは行政区、他は市町村。5文字。
+    en: Local code
+- name: local_name
+  title:
+    ja: 市区名
+    en: Local name
+  description:
+    ja: IGN 2025。市区のフランス語名。
+    en: Local name
+- name: municipality_code
+  title:
+    ja: 市町村コード
+    en: Municipality code
+  description:
+    ja: Etalab 2025。市区を親の市にまとめた5文字。
+    en: Municipality code
+- name: municipality_name
+  title:
+    ja: 市町村名
+    en: Municipality name
+  description:
+    ja: Etalab 2025。市町村のフランス語名。
+    en: Municipality name
+- name: region_name
+  title:
+    ja: 地域圏名
+    en: Region name
+  description:
+    ja: Etalab 2025。地域圏のフランス語名。
+    en: Region name
+- name: code_present_in_2022
+  title:
+    ja: 旧区画でのコードの有無
+    en: Code present in 2022
+  description:
+    ja: IGN 2022年全国ファイルに同じコードがある場合は真。境界の一致は保証しません。
+    en: Code present in 2022
+- name: area_m2
+  title:
+    ja: 面積
+    en: Area in square meters
+  description:
+    ja: IGN 2025。境界からWGS84楕円体上で計算した平方メートル。水面を含み得ます。
+    en: Area in square meters
+- name: geometry
+  title:
+    ja: 境界
+    en: Boundary
+  description:
+    ja: IGN 2025。WGS84の経度、緯度の順で度単位の複合ポリゴン。
+    en: Boundary
+- name: source_url
+  title:
+    ja: 出典URL
+    en: Source URL
+  description:
+    ja: IGN 2025年境界の配布ページ。
+    en: Source URL

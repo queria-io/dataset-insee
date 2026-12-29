@@ -1,0 +1,134 @@
+datasets:
+  DS_RP_POPULATION_PRINC:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {SEX: _T, RP_MEASURE: POP}
+    measures:
+      agelt15: {AGE: Y_LT15}
+      agege65: {AGE: Y_GE65}
+      agege80: {AGE: Y_GE80}
+  DS_RP_EMPLOI_LR_PRINC:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {AGE: Y15T64, SEX: _T, EDUC: _T, RP_MEASURE: POP}
+    measures:
+      age15t64: {EMPSTA_ENQ: _T}
+      active: {EMPSTA_ENQ: 1T2}
+  DS_RP_EMPLOI_LT_PRINC:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {SEX: _T, EMPFORM: _T, EMPSTA_ENQ: '1', WKTIME: _T, AGE: _T, RP_MEASURE: NBEMP}
+    measures:
+      emploi_lt: {}
+  DS_RP_DIPLOMES_PRINC:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {AGE: Y_GE15, SEX: _T, RP_MEASURE: POP}
+    measures:
+      educt: {EDUC: _T}
+      higher: {EDUC: 500T702_RP}
+  DS_RP_MENAGES_COMP:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {OCS: DW_MAIN, PCS: _T, RP_MEASURE: DWELLINGS}
+    measures:
+      tph11: {TPH: '11'}
+  DS_RP_FAMILLE_COMP:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {NCH: _T, RP_MEASURE: NBFAM}
+    measures:
+      nbfam: {TFN: _T}
+      nbfam_tfn1: {TFN: '1'}
+  DS_RP_NAVETTES_PRINC:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {WORK_AREA: _T, EMPSTA_ENQ: '1', AGE: Y_GE15, RP_MEASURE: POP}
+    measures:
+      workers: {TRANS: _T}
+      trans5: {TRANS: '5'}
+      trans6: {TRANS: '6'}
+  DS_RP_SERIE_HISTORIQUE:
+    from_year: 2012
+    required_years: [2012, 2017, 2023]
+    filters: {RP_MEASURE: DWELLINGS}
+    measures:
+      dwellings: {OCS: _T}
+      nb_menages: {OCS: DW_MAIN}
+      vacant: {OCS: DW_VAC}
+  DS_ETAT_CIVIL_NAIS_COMMUNES:
+    from_year: 2008
+    required_years: [2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024,
+      2025]
+    filters: {EC_MEASURE: LVB}
+    measures:
+      ec_lvb: {}
+  DS_ETAT_CIVIL_DECES_COMMUNES:
+    from_year: 2008
+    required_years: [2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024,
+      2025]
+    filters: {EC_MEASURE: DTH}
+    measures:
+      ec_dth: {}
+  DS_FILOSOFI_CC:
+    from_year: 2023
+    required_years: [2023]
+    filters: {UNIT_MULT: '0'}
+    measures:
+      med_sl: {GEO_OBJECT: COM, FILOSOFI_MEASURE: MED_SL, UNIT_MEASURE: EUR_YR}
+      d1_sl: {GEO_OBJECT: DEP, FILOSOFI_MEASURE: D1_SL, UNIT_MEASURE: EUR_YR}
+      d9_sl: {GEO_OBJECT: DEP, FILOSOFI_MEASURE: D9_SL, UNIT_MEASURE: EUR_YR}
+      pr_md60: {GEO_OBJECT: DEP, FILOSOFI_MEASURE: PR_MD60, UNIT_MEASURE: PT}
+  DS_RP_POPULATION_PRINC_IRIS:
+    from_year: 2023
+    required_years: [2023]
+    filters: {SEX: _T, IMMI: _T, NATIONALITY_TYPE: _T, HAR: _T, RP_MEASURE: POP}
+    measures:
+      pop: {AGE: _T}
+      under15: {AGE: Y_LT15}
+      a15: {AGE: Y15T24}
+      a25: {AGE: Y25T39}
+      a40: {AGE: Y40T54}
+      a55: {AGE: Y55T64}
+      over65: {AGE: Y_GE65}
+  DS_RP_LOGEMENT_PRINC_IRIS:
+    from_year: 2023
+    required_years: [2023]
+    filters: {RP_MEASURE: DWELLINGS, CARS: _T, BUILD_END: _T, NRG_SRC: _T, TDW: _T, TSH: _T, CARPARK: _T, NOR: _T, L_STAY: _T,
+      UFS: _T}
+    measures:
+      homes: {OCS: _T}
+      hh: {OCS: DW_MAIN}
+percentages:
+  tx_age15t64_empsta1t2: [active, age15t64]
+  pt_educ500t700: [higher, educt]
+  pt_trans5: [trans5, workers]
+  pt_trans6: [trans6, workers]
+  pt_dw_vac: [vacant, dwellings]
+indicators:
+  agelt15: [15歳未満人口, Nombre de personnes âgées de moins de 15 ans, 人]
+  age15t64: [15〜64歳人口, Nombre de personnes de 15 à 64 ans, 人]
+  agege65: [65歳以上人口, Nombre de personnes âgées de 65 ans ou plus, 人]
+  agege80: [80歳以上人口, Nombre de personnes âgées de 80 ans ou plus, 人]
+  emploi_lt: [従業地別の仕事の数, Nombre d'emplois au lieu de travail, 件]
+  tx_age15t64_empsta1t2: [15〜64歳の労働力率, Taux d'activité de 15 à 64 ans, '%']
+  educt: [15歳以上の非在学者数, Nombre de personnes non scolarisées de 15 ans ou plus, 人]
+  pt_educ500t700: [15歳以上の非在学者のうち高等教育修了者の割合, Part de la population de 15 ans ou plus non scolarisée diplômée Enseignement supérieur,
+      '%']
+  tph11: [単身世帯数, Nombre de ménages d'une personne, 世帯]
+  nbfam: [家族数, Nombre de familles, 家族]
+  nbfam_tfn1: [ひとり親家族数, Nombre de familles monoparentales, 家族]
+  pt_trans6: [15歳以上の就業者のうち主に公共交通で通勤する割合, Part des actifs occupés de 15 ans ou plus qui utilisent principalement les transports
+        en commun pour aller travailler, '%']
+  pt_trans5: [15歳以上の就業者のうち主に自動車で通勤する割合, Part des actifs occupés de 15 ans ou plus qui utilisent principalement une voiture pour
+        aller travailler, '%']
+  nb_menages: [一般世帯数, Nombre de ménages, 世帯]
+  dwellings: [住宅総数, Nombre de logements, 戸]
+  pt_dw_vac: [空き家率, Part des logements vacants dans le nombre total de logements, '%']
+  med_sl: [生活水準の中央値, Médiane du niveau de vie, ユーロ]
+  d1_sl: [生活水準の第1十分位点, 1er décile du niveau de vie, ユーロ]
+  d9_sl: [生活水準の第9十分位点, 9e décile du niveau de vie, ユーロ]
+  pr_md60: [貧困率, Taux de pauvreté, '%']
+  ec_lvb: [母の居住地別の出生数, Nombre de naissances domiciliées au domicile de la mère, 人]
+  ec_dth: [居住地別の死亡数, Nombre de décès domiciliés, 人]
+  tx_ch_ensemble: [年平均失業率, Taux de chômage annuel moyen, '%']

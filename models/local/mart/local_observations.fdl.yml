@@ -1,0 +1,73 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: local.observations
+title:
+  ja: 市町村・県別の統計値
+  en: Observations by municipality and department
+description:
+  ja: 市町村・県の年別統計。調査年、単位、出典は local.indicators を参照。対象地域外も行を残します。
+  en: Census, income, vital statistics and unemployment. Coverage varies by series. Join local.indicators for units.
+primary_key:
+- area_level
+- area_code
+- indicator_code
+- year
+sources:
+- local
+- bdm
+columns:
+- name: area_level
+  title:
+    ja: 地域の種類
+    en: Geographic level
+  description:
+    ja: Insee 地域統計の対象年の区画。municipality は市町村、department は県。
+    en: Geographic level
+- name: area_code
+  title:
+    ja: 地域コード
+    en: Area code
+  description:
+    ja: Insee 対象年の区画の市町村5文字または県2〜3文字。先頭の0とコルシカ島の英字を保持します。
+    en: Area code
+- name: area_name
+  title:
+    ja: 地域名
+    en: Area name
+  description:
+    ja: Insee 対象年の区画のフランス語名です。
+    en: Area name
+- name: indicator_code
+  title:
+    ja: 指標コード
+    en: Indicator code
+  description:
+    ja: このデータセットの指標コード。地域区分と年を併用します。
+    en: Indicator code
+- name: year
+  title:
+    ja: 対象年
+    en: Reference year
+  description:
+    ja: Insee 地域統計の対象年。西暦年。
+    en: Reference year
+- name: value
+  title:
+    ja: 公表値
+    en: Published value
+  description:
+    ja: 公表値または公表された分子と分母から計算した割合。単位は local.indicators.unit。
+    en: Published value
+- name: status
+  title:
+    ja: 公表状況
+    en: Publication status
+  description:
+    ja: Insee の対象年の published は公表、missing は欠損、suppressed は秘匿、zero_denominator は分母0です。公表値以外は NULL です。
+    en: Publication status
+- name: observation_flag
+  title:
+    ja: 観測記号
+    en: Observation flag
+  description:
+    ja: A 通常、K 他地域に含む、W 他地域を含む、O 欠損、M 対象外。Z は計算時の分母ゼロ。原典に行がない場合は NULL。
+    en: Observation flag

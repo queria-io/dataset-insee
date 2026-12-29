@@ -1,0 +1,103 @@
+{
+  "name": "insee",
+  "title": {
+    "ja": "フランスの公的統計と小地域境界",
+    "en": "French official statistics and IRIS boundaries"
+  },
+  "description": {
+    "ja": "フランスの国勢調査、生活水準、出生・死亡、県別失業率、IRIS境界、Melodiの全配布表と項目辞書。出典はInsee、IGN、Etalab。",
+    "en": "French census, income, births, deaths, unemployment, IRIS boundaries and all downloadable Melodi datasets and code lists."
+  },
+  "topics": {
+    "ja": [
+      "フランス",
+      "人口",
+      "境界",
+      "国勢調査",
+      "所得",
+      "住宅",
+      "雇用",
+      "失業率",
+      "空き家",
+      "通勤",
+      "教育",
+      "出生",
+      "死亡",
+      "貧困率"
+    ],
+    "en": [
+      "France",
+      "IRIS",
+      "Census",
+      "Income",
+      "Housing",
+      "Employment",
+      "Unemployment",
+      "Vacancy",
+      "Commuting",
+      "Education",
+      "Births",
+      "Deaths",
+      "Poverty"
+    ]
+  },
+  "language": "ja",
+  "spatial_coverage": [
+    "FR"
+  ],
+  "licenses": [
+    {
+      "id": "etalab-2.0",
+      "title": "Licence Ouverte 2.0",
+      "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "commercial_use": true,
+      "share_alike": false,
+      "attribution_required": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "ign",
+      "title": "IGN – Insee, Contours… IRIS® 2025, 2022",
+      "url": "https://data.geopf.fr/telechargement/resource/CONTOURS-IRIS"
+    },
+    {
+      "id": "admin",
+      "title": "Etalab, Découpage administratif 5.3.0",
+      "url": "https://www.data.gouv.fr/datasets/decoupage-administratif-1"
+    },
+    {
+      "id": "population",
+      "title": "Insee, Populations de référence 2023 (2025-12-18)",
+      "url": "https://www.insee.fr/fr/statistiques/8680726"
+    },
+    {
+      "id": "local",
+      "title": "Insee, Melodi",
+      "url": "https://catalogue-donnees.insee.fr/fr/catalogue/recherche"
+    },
+    {
+      "id": "bdm",
+      "title": "Insee, Banque de données macroéconomiques, TCRED",
+      "url": "https://bdm.insee.fr/series/sdmx/data/TCRED-TRAVAIL-EMPLOI-TCHOMA-SA?startPeriod=2025"
+    }
+  ],
+  "contributors": [
+    {
+      "id": "insee",
+      "title": "Insee",
+      "url": "https://www.insee.fr/",
+      "roles": [
+        "rightsHolder"
+      ]
+    }
+  ],
+  "update_frequency": "yearly",
+  "repository": "https://github.com/queria-io/dataset-insee",
+  "$schema": "https://fdl.queria.io/schemas/dataset/v1.json",
+  "fdl:id": "01a2bf4f-83b7-7aac-b287-d55213cc341e",
+  "fdl:dbt": {
+    "manifest": "target/manifest.json",
+    "sql": true
+  }
+}

@@ -1,0 +1,92 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: census.indicators_by_municipality
+title:
+  ja: 市町村別の人口・住宅と所得
+  en: Population, housing and income by municipality
+description:
+  ja: 2023年の本土・海外県（マヨットを除く）。国勢調査の年齢・世帯・住宅は推計の小数を保持します。
+  en: 2023 census estimates and income by municipality, excluding Mayotte.
+primary_key:
+- municipality_code
+sources:
+- admin
+- population
+- local
+columns:
+- name: municipality_code
+  title:
+    ja: 市町村コード
+    en: Municipality code
+  description:
+    ja: Etalab 2025。市区を親の市にまとめた5文字。
+    en: Municipality code
+- name: municipality_name
+  title:
+    ja: 市町村名
+    en: Municipality name
+  description:
+    ja: Etalab 2025。市町村のフランス語名。
+    en: Municipality name
+- name: population
+  title:
+    ja: 人口
+    en: Population
+  description:
+    ja: Insee 2023年の市町村人口。人。Etalab 5.3.0収録値。
+    en: Population
+- name: population_under_15
+  title:
+    ja: 15歳未満人口
+    en: Residents under 15
+  description:
+    ja: Insee RP 2023。人。公表された推計値。
+    en: Residents under 15
+- name: population_15_64
+  title:
+    ja: 15〜64歳人口
+    en: Residents aged 15–64
+  description:
+    ja: Insee RP 2023。人。就業統計の全就業状態・男女計。
+    en: Residents aged 15–64
+- name: population_65_over
+  title:
+    ja: 65歳以上人口
+    en: Residents aged 65 or older
+  description:
+    ja: Insee RP 2023。人。公表された推計値。
+    en: Residents aged 65 or older
+- name: households
+  title:
+    ja: 世帯数
+    en: Households
+  description:
+    ja: Insee RP 2023。主集計の一般世帯数。世帯。
+    en: Households
+- name: dwellings
+  title:
+    ja: 住宅数
+    en: Dwellings
+  description:
+    ja: Insee RP 2023。空き家と別荘を含む住宅総数。戸。
+    en: Dwellings
+- name: median_income_eur
+  title:
+    ja: 生活水準の中央値
+    en: Median annual disposable income per consumption unit in euros
+  description:
+    ja: Insee Filosofi 2、2023年。消費単位当たり年間可処分所得、ユーロ。合計不可。非公表はNULL。
+    en: Median annual disposable income per consumption unit in euros
+- name: income_status
+  title:
+    ja: 所得の公表状況
+    en: Income status
+  description:
+    ja: Insee Filosofi 2、2023年。published は公表、suppressed は秘匿、missing は欠損。
+    en: Income status
+- name: source_url
+  title:
+    ja: 出典URL
+    en: Source URL
+  description:
+    ja: Insee 2023年地域統計の掲載ページ。
+    en: Source URL
