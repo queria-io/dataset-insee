@@ -16,6 +16,36 @@ jobs:
           ref: stable
           path: shared
           persist-credentials: false
+      # The shared workflow reaches main before its scripts reach stable.
+      - uses: actions/checkout@v5
+        if: hashFiles('shared/scripts/fdl_versions.py') == ''
+        with:
+          repository: queria-io/dataset-shared
+          ref: b971e6045e1682d2ecc872602c5ed6d64082fb98
+          path: .fdl-policy
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/fdl_versions.py
+            /scripts/fdl_versions.json
+            /scripts/install-fdl.sh
+      - name: Resolve FDL version
+        id: version
+        env:
+          FDL_V2_VERSION: ${{ vars.FDL_V2_VERSION }}
+          FDL_V2_SHA256: ${{ vars.FDL_V2_SHA256 }}
+        run: |
+          scripts=shared/scripts
+          if [ ! -f "$scripts/fdl_versions.py" ]; then scripts=.fdl-policy/scripts; fi
+          echo "scripts=$scripts" >> "$GITHUB_OUTPUT"
+          python3 "$scripts/fdl_versions.py"
+      - name: Download FDL v2
+        id: binary
+        env:
+          SCRIPTS: ${{ steps.version.outputs.scripts }}
+          FDL_VERSION: ${{ steps.version.outputs.version }}
+          FDL_SHA256: ${{ steps.version.outputs.sha256 }}
+        run: bash "$SCRIPTS/install-fdl.sh"
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
       - name: Free disk space for the full catalog
@@ -36,8 +66,7 @@ jobs:
           key: melodi-csv-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - run: uv run python scripts/check.py
       - name: Check local FDL package
-        run: |
-          export FDL_V2_STORE="$RUNNER_TEMP/local-fdl"
-          FDL_V2="$(scripts/fdl.sh)"
-          export FDL_V2
-          scripts/build.sh package
+        env:
+          FDL_V2: ${{ steps.binary.outputs.path }}
+          FDL_V2_STORE: ${{ runner.temp }}/local-fdl
+        run: scripts/build.sh package

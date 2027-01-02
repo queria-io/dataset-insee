@@ -9,8 +9,8 @@ export DBT_SEND_ANONYMOUS_USAGE_STATS=false
 if [[ ${INSEE_PUBLISH:-} == 1 && $# == 0 ]]; then
     [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_REF:-} == refs/heads/main && ${GITHUB_REPOSITORY:-} == queria-io/dataset-insee ]] || exit 2
     if [[ ! -x ${FDL_V2:-} ]]; then
-        FDL_V2="$(scripts/fdl.sh)"
-        export FDL_V2
+        echo "共通ワークフローで FDL v2 の取得に失敗しました" >&2
+        exit 2
     fi
     set -- publish
 fi
